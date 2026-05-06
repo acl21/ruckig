@@ -13,6 +13,7 @@ option(BUILD_PYTHON_MODULE "Build python module" OFF)
 option(BUILD_TESTS "Build tests" ON)
 option(BUILD_BENCHMARK "Build benchmark" OFF)
 option(BUILD_SHARED_LIBS "Build as shared library" ON)
+option(RUCKIG_WARNINGS_AS_ERRORS "Treat compiler warnings as errors in ruckig" OFF)
 
 if(WIN32 AND BUILD_SHARED_LIBS)
   option(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS "On Windows, export all symbols when building a shared library." ON)
@@ -44,7 +45,10 @@ if(MSVC)
   target_compile_options(ruckig PRIVATE /W4 /WX)
 
 else()
-  target_compile_options(ruckig PRIVATE -Werror -Wall -Wextra)
+  target_compile_options(ruckig PRIVATE -Wall -Wextra)
+  if(RUCKIG_WARNINGS_AS_ERRORS)
+    target_compile_options(ruckig PRIVATE -Werror)
+  endif()
 endif()
 
 
@@ -66,6 +70,7 @@ endif()
 
 
 if(BUILD_PYTHON_MODULE)
+  find_package(Python3 COMPONENTS Interpreter Development.Module REQUIRED)
   # Check if pybind11 exists as a subdirectory
   if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/pybind11)
     add_subdirectory(pybind11)
